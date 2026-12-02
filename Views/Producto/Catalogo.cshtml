@@ -1,0 +1,45 @@
+﻿@model IEnumerable<TechCodePOS.Models.Producto>
+@{
+    ViewData["Title"] = "Catálogo TechCode";
+    Layout = "_Layout";
+}
+
+<div class="row">
+    
+    <div class="col-md-9">
+        <h2 class="mb-3">Catálogo TechCode</h2>
+        <div class="btn-group mb-3">
+            <button class="btn btn-outline-primary">Todos</button>
+            <button class="btn btn-outline-primary">iPads</button>
+            <button class="btn btn-outline-primary">iPhones</button>
+            <button class="btn btn-outline-primary">Android</button>
+        </div>
+
+        <div class="row">
+            @foreach (var p in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <img src="~/images/@(p.Imagen ?? "default.png")" class="card-img-top" alt="@p.Nombre" />
+                        <div class="card-body">
+                            <h5 class="card-title">@p.Nombre</h5>
+                            <p>@p.Marca - @p.Modelo</p>
+                            <p class="text-primary fw-bold">RD$@p.Precio</p>
+                            <button class="btn btn-primary">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+   
+    <div class="col-md-3">
+        <h3>Orden actual</h3>
+        <div class="border p-3 bg-light">
+            <p>Sin productos aún</p>
+            <p class="fw-bold">Total: RD$0.00</p>
+            <button class="btn btn-success w-100 mt-2">Pagar</button>
+        </div>
+    </div>
+</div>

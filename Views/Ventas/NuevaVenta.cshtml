@@ -1,0 +1,33 @@
+﻿@model IEnumerable<TechCodePOS.Models.Producto>
+@{
+    ViewData["Title"] = "Catálogo";
+}
+
+<div class="container mt-4">
+    <h2>Catálogo de Productos</h2>
+    <hr />
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Nombre</h5>
+                            <p class="card-text">Precio: RD$ @item.Precio.ToString("N2")</p>
+                            <p class="card-text">Stock: @item.Stock</p>
+                            <a asp-action="Pago" asp-route-id="@item.Id" class="btn btn-primary w-100">
+                                Comprar Ahora
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p>No hay productos disponibles.</p>
+        }
+    </div>
+</div>

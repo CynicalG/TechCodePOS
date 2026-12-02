@@ -1,0 +1,27 @@
+﻿@model IEnumerable<TechCodePOS.Models.Producto>
+@{
+    ViewData["Title"] = "Cargar Stock";
+}
+
+<div class="container mt-4">
+    <h2>Cargar Stock de Inventario</h2>
+    <hr />
+    <form method="post" asp-action="AgregarInventario">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label class="form-label">Selecciona el Producto</label>
+            <select name="ProductoId" class="form-control" required>
+                @foreach (var p in Model)
+                {
+                    <option value="@p.Id">@p.Nombre — Stock actual: @p.Stock</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Cantidad a agregar</label>
+            <input type="number" name="Cantidad" class="form-control" min="1" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Actualizar Stock</button>
+        <a asp-action="NuevaVenta" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

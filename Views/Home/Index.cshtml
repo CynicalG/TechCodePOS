@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<style>
+    .welcome-container { padding: 60px 20px; text-align: center; background: white; }
+    .welcome-container h1 { font-size: 3rem; font-weight: 800; color: #1e293b; margin-bottom: 1rem; letter-spacing: -1px; }
+    .welcome-container p { font-size: 1.2rem; color: #64748b; max-width: 700px; margin: 0 auto 40px auto; }
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
+    .category-card { background: #f8fafc; border-radius: 20px; padding: 30px; text-decoration: none; color: inherit; border: 1px solid #f1f5f9; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .category-card:hover { transform: translateY(-10px); border-color: #8b7df0; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    .category-icon { font-size: 3rem; margin-bottom: 15px; }
+    .category-card h3 { margin: 10px 0; font-size: 1.4rem; }
+    .category-card span { color: #8b7df0; font-weight: 600; }
+</style>
+
+<div class="welcome-container">
+    <h1>Bienvenido a tu tienda</h1>
+    <p>Selecciona una categoría para explorar los modelos disponibles.</p>
+
+    <div class="category-grid">
+        <a href="/Ventas/NuevaVenta?categoria=iPhone" class="category-card">
+            <div class="category-icon">📱</div>
+            <h3>iPhones</h3>
+            <span>Ver modelos ➔</span>
+        </a>
+
+        <a href="/Ventas/NuevaVenta?categoria=Samsung" class="category-card">
+            <div class="category-icon">✨</div>
+            <h3>Samsung</h3>
+            <span>Ver modelos ➔</span>
+        </a>
+
+        <a href="/Ventas/NuevaVenta?categoria=Accesorios" class="category-card">
+            <div class="category-icon">🎧</div>
+            <h3>Accesorios</h3>
+            <span>Explorar ahora ➔</span>
+        </a>
+    </div>
+</div>

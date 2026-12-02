@@ -1,0 +1,194 @@
+﻿@model TechCodePOS.Models.Producto
+@{
+    ViewData["Title"] = "Método de Pago";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Método de Pago</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0d0f14; --card: #1e2330; --accent: #4f8ef7; --accent2: #7c3aed;
+            --text: #e8eaf0; --muted: #8891a8; --border: #2a2f3d; --success: #22c55e; --radius: 16px;
+        }
+        body {
+            font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(79,142,247,.08) 0%, transparent 60%),
+                              radial-gradient(ellipse at 80% 20%, rgba(124,58,237,.07) 0%, transparent 50%);
+        }
+        .wrapper { width: 100%; max-width: 520px; animation: fadeUp .5s ease both; }
+        @@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+        .step-bar { display:flex; align-items:center; gap:.5rem; margin-bottom:2.5rem; font-size:.75rem; color:var(--muted); }
+        .step { display:flex; align-items:center; gap:.4rem; }
+        .dot { width:26px; height:26px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; }
+        .step.active .dot { background:var(--accent); color:#fff; }
+        .step.done .dot { background:var(--success); color:#fff; }
+        .line { flex:1; height:1px; background:var(--border); }
+        h1 { font-size:1.6rem; font-weight:700; margin-bottom:.4rem; letter-spacing:-.02em; }
+        .subtitle { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+        .method-tabs { display:flex; gap:.75rem; margin-bottom:2rem; }
+        .method-tab { flex:1; padding:1rem; border:2px solid var(--border); border-radius:var(--radius); background:var(--card); cursor:pointer; text-align:center; transition:all .2s; font-family:'Sora',sans-serif; color:var(--muted); font-size:.85rem; font-weight:600; }
+        .method-tab .icon { font-size:1.5rem; margin-bottom:.4rem; display:block; }
+        .method-tab:hover { border-color:var(--accent); color:var(--text); }
+        .method-tab.selected { border-color:var(--accent); background:rgba(79,142,247,.1); color:var(--accent); }
+        .summary-box { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:1.2rem 1.5rem; margin-bottom:2rem; }
+        .prod-name { font-weight:700; color:var(--text); margin-bottom:.8rem; font-size:.95rem; }
+        .summary-row { display:flex; justify-content:space-between; padding:.4rem 0; font-size:.88rem; color:var(--muted); }
+        .summary-row.total { border-top:1px solid var(--border); margin-top:.5rem; padding-top:.8rem; color:var(--text); font-weight:700; font-size:1rem; }
+        .card-visual { background:linear-gradient(135deg,#1a1f35 0%,#2d3561 50%,#1a2850 100%); border-radius:18px; padding:1.6rem 1.8rem; margin-bottom:2rem; position:relative; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.5); min-height:180px; display:flex; flex-direction:column; justify-content:space-between; }
+        .card-visual::before { content:''; position:absolute; top:-40px; right:-40px; width:180px; height:180px; border-radius:50%; background:rgba(79,142,247,.15); }
+        .card-visual::after { content:''; position:absolute; bottom:-30px; left:30px; width:120px; height:120px; border-radius:50%; background:rgba(124,58,237,.12); }
+        .card-chip { width:36px; height:28px; background:linear-gradient(135deg,#c9a227,#f5c842); border-radius:5px; margin-bottom:1rem; }
+        .card-number-display { font-size:1.2rem; letter-spacing:.18em; font-weight:600; color:#fff; margin-bottom:1.2rem; position:relative; z-index:1; }
+        .card-bottom { display:flex; justify-content:space-between; position:relative; z-index:1; }
+        .card-label { font-size:.65rem; color:rgba(255,255,255,.5); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.2rem; }
+        .card-value { font-size:.85rem; color:#fff; font-weight:600; }
+        .card-brand { font-size:1.2rem; font-weight:800; color:rgba(255,255,255,.9); font-style:italic; }
+        .field-group { margin-bottom:1.2rem; }
+        label { display:block; font-size:.78rem; font-weight:600; color:var(--muted); margin-bottom:.5rem; text-transform:uppercase; letter-spacing:.05em; }
+        input[type="text"] { width:100%; padding:.85rem 1rem; background:var(--card); border:2px solid var(--border); border-radius:10px; color:var(--text); font-family:'Sora',sans-serif; font-size:.95rem; transition:border-color .2s,box-shadow .2s; outline:none; }
+        input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,142,247,.15); }
+        .two-col { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        .btn-pay { width:100%; padding:1rem; border-radius:12px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:'Sora',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; margin-top:1.5rem; transition:opacity .2s,transform .15s; display:flex; align-items:center; justify-content:center; gap:.5rem; }
+        .btn-pay:hover { opacity:.9; transform:translateY(-1px); }
+        .secure-note { text-align:center; font-size:.75rem; color:var(--muted); margin-top:1rem; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="step-bar">
+        <div class="step done"><div class="dot">✓</div><span>Catálogo</span></div>
+        <div class="line"></div>
+        <div class="step active"><div class="dot">2</div><span>Pago</span></div>
+        <div class="line"></div>
+        <div class="step"><div class="dot">3</div><span>Factura</span></div>
+    </div>
+
+    <h1>Método de Pago</h1>
+    <p class="subtitle">Elige cómo deseas pagar tu compra.</p>
+
+    <div class="method-tabs">
+        <button class="method-tab selected" onclick="selectMethod('tarjeta',this)"><span class="icon">💳</span>Tarjeta</button>
+        <button class="method-tab" onclick="selectMethod('transferencia',this)"><span class="icon">🏦</span>Transferencia</button>
+        <button class="method-tab" onclick="selectMethod('efectivo',this)"><span class="icon">💵</span>Efectivo</button>
+    </div>
+
+    <div class="summary-box">
+        <div class="prod-name">🛒 @Model.Nombre</div>
+        <div class="summary-row"><span>Subtotal</span><span>RD$ @ViewBag.Subtotal.ToString("N2")</span></div>
+        <div class="summary-row"><span>ITBIS (18%)</span><span>RD$ @ViewBag.ITBIS.ToString("N2")</span></div>
+        <div class="summary-row total"><span>Total</span><span>RD$ @ViewBag.Total.ToString("N2")</span></div>
+    </div>
+
+   
+    <div id="sec-tarjeta">
+        <div class="card-visual">
+            <div class="card-chip"></div>
+            <div class="card-number-display" id="disp-number">•••• •••• •••• ••••</div>
+            <div class="card-bottom">
+                <div><div class="card-label">Titular</div><div class="card-value" id="disp-name">NOMBRE APELLIDO</div></div>
+                <div><div class="card-label">Vence</div><div class="card-value" id="disp-exp">MM/AA</div></div>
+                <div class="card-brand" id="disp-brand">VISA</div>
+            </div>
+        </div>
+        <form id="formTarjeta" method="post" action="/Ventas/ProcesarPago">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ProductoId" value="@Model.Id" />
+            <input type="hidden" name="MetodoPago" value="Tarjeta" />
+            <input type="hidden" name="NumeroTarjeta" id="hNumero" />
+            <input type="hidden" name="TitularTarjeta" id="hTitular" />
+            <input type="hidden" name="VencimientoTarjeta" id="hVenc" />
+            <div class="field-group">
+                <label>Número de Tarjeta</label>
+                <input type="text" id="inp-number" maxlength="19" placeholder="0000 0000 0000 0000" oninput="formatCard(this)" />
+            </div>
+            <div class="field-group">
+                <label>Nombre del Titular</label>
+                <input type="text" id="inp-name" placeholder="Como aparece en la tarjeta" oninput="updateName(this)" />
+            </div>
+            <div class="two-col">
+                <div class="field-group"><label>Vencimiento</label><input type="text" id="inp-exp" placeholder="MM/AA" maxlength="5" oninput="formatExp(this)" /></div>
+                <div class="field-group"><label>CVV</label><input type="text" id="inp-cvv" placeholder="•••" maxlength="4" /></div>
+            </div>
+            <button type="button" class="btn-pay" onclick="procesarTarjeta()">🔒 Pagar ahora</button>
+        </form>
+    </div>
+
+    
+    <div id="sec-transferencia" style="display:none;">
+        <div class="summary-box">
+            <div class="summary-row"><span>Banco</span><span>Banco Popular</span></div>
+            <div class="summary-row"><span>Cuenta</span><span>800-123456-7</span></div>
+            <div class="summary-row"><span>A nombre de</span><span>TechCode POS S.R.L.</span></div>
+        </div>
+        <form method="post" action="/Ventas/ProcesarPago">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ProductoId" value="@Model.Id" />
+            <input type="hidden" name="MetodoPago" value="Transferencia" />
+            <div class="field-group"><label>Número de Referencia</label><input type="text" name="NumeroReferencia" placeholder="Ej: TRF-20250426-001" /></div>
+            <button type="submit" class="btn-pay">✅ Confirmar Transferencia</button>
+        </form>
+    </div>
+
+    
+    <div id="sec-efectivo" style="display:none;">
+        <div class="summary-box">
+            <div class="summary-row total"><span>Total a pagar en caja</span><span>RD$ @ViewBag.Total.ToString("N2")</span></div>
+        </div>
+        <form method="post" action="/Ventas/ProcesarPago">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ProductoId" value="@Model.Id" />
+            <input type="hidden" name="MetodoPago" value="Efectivo" />
+            <button type="submit" class="btn-pay">📋 Generar Factura</button>
+        </form>
+    </div>
+
+    <div class="secure-note">🔒 Pago seguro · SSL</div>
+</div>
+<script>
+    function selectMethod(m,el){
+        document.querySelectorAll('.method-tab').forEach(t=>t.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('sec-tarjeta').style.display=m==='tarjeta'?'block':'none';
+        document.getElementById('sec-transferencia').style.display=m==='transferencia'?'block':'none';
+        document.getElementById('sec-efectivo').style.display=m==='efectivo'?'block':'none';
+    }
+    function formatCard(inp){
+        let v=inp.value.replace(/\D/g,'').substring(0,16);
+        inp.value=v.replace(/(.{4})/g,'$1 ').trim();
+        document.getElementById('disp-number').textContent=inp.value||'•••• •••• •••• ••••';
+        let b='VISA';
+        if(/^5[1-5]/.test(v))b='MASTERCARD';
+        else if(/^3[47]/.test(v))b='AMEX';
+        document.getElementById('disp-brand').textContent=b;
+    }
+    function updateName(inp){ document.getElementById('disp-name').textContent=inp.value.toUpperCase()||'NOMBRE APELLIDO'; }
+    function formatExp(inp){
+        let v=inp.value.replace(/\D/g,'');
+        if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2,4);
+        inp.value=v;
+        document.getElementById('disp-exp').textContent=v||'MM/AA';
+    }
+    function procesarTarjeta(){
+        const number=document.getElementById('inp-number').value.replace(/\s/g,'');
+        const name=document.getElementById('inp-name').value;
+        const exp=document.getElementById('inp-exp').value;
+        const cvv=document.getElementById('inp-cvv').value;
+        if(number.length<16){alert('Ingresa un número de tarjeta válido.');return;}
+        if(!name.trim()){alert('Ingresa el nombre del titular.');return;}
+        if(exp.length<5){alert('Ingresa la fecha de vencimiento.');return;}
+        if(cvv.length<3){alert('Ingresa el CVV.');return;}
+        document.getElementById('hNumero').value=number;
+        document.getElementById('hTitular').value=name;
+        document.getElementById('hVenc').value=exp;
+        document.getElementById('formTarjeta').submit();
+    }
+</script>
+</body>
+</html>

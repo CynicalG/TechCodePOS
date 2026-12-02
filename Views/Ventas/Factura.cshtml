@@ -1,0 +1,135 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "Factura";
+    Layout = null;
+
+    
+    var numeroFactura = ViewBag.NumeroFactura?.ToString() ?? "---";
+    var total = ViewBag.Total != null ? Convert.ToDecimal(ViewBag.Total) : 0m;
+    var subtotal = ViewBag.Subtotal != null ? Convert.ToDecimal(ViewBag.Subtotal) : 0m;
+    var itbis = ViewBag.ITBIS != null ? Convert.ToDecimal(ViewBag.ITBIS) : 0m;
+    var items = ViewBag.Items as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Factura #@numeroFactura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Sora', sans-serif; background: #f4f6fb; color: #1a1d2e; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+        .toolbar { display: flex; gap: 1rem; margin-bottom: 2rem; width: 100%; max-width: 780px; }
+        .btn { padding: .7rem 1.5rem; border-radius: 10px; border: none; font-family: 'Sora', sans-serif; font-weight: 600; font-size: .9rem; cursor: pointer; transition: all .2s; text-decoration: none; }
+        .btn-primary { background: #4f8ef7; color: #fff; }
+        .btn-outline { background: #fff; color: #4f8ef7; border: 2px solid #4f8ef7; }
+        .invoice { background: #fff; width: 100%; max-width: 780px; border-radius: 20px; box-shadow: 0 4px 40px rgba(0,0,0,.1); overflow: hidden; animation: fadeIn .4s ease; }
+        @@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        .inv-header { background: linear-gradient(135deg, #1a2250 0%, #2d3a80 100%); padding: 2.5rem; display: flex; justify-content: space-between; color: #fff; }
+        .company-name { font-size: 1.6rem; font-weight: 700; }
+        .inv-title h2 { font-size: 2rem; font-weight: 300; opacity: .4; letter-spacing: .1em; }
+        .status-bar { background: #f8faff; padding: .7rem 2.5rem; border-bottom: 1px solid #eef0f7; font-size: .82rem; color: #6b7280; }
+        .badge-paid { background: #dcfce7; color: #16a34a; padding: .3rem .8rem; border-radius: 999px; font-weight: 700; margin-right: 8px; }
+        .inv-body { padding: 2rem 2.5rem; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .info-block h4 { font-size: .7rem; text-transform: uppercase; color: #9ca3af; margin-bottom: .6rem; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        th { padding: .9rem 1rem; text-align: left; font-size: .72rem; color: #9ca3af; text-transform: uppercase; border-bottom: 2px solid #f8faff; }
+        td { padding: .9rem 1rem; font-size: .88rem; border-bottom: 1px solid #f0f2fa; }
+        .totals-section { display: flex; justify-content: flex-end; }
+        .totals-box { min-width: 280px; background: #f8faff; border-radius: 12px; padding: 1.2rem 1.5rem; }
+        .tot-row { display: flex; justify-content: space-between; padding: .4rem 0; font-size: .87rem; }
+        .total-final { border-top: 2px solid #e5e7eb; margin-top: .6rem; padding-top: .8rem; font-weight: 700; font-size: 1.05rem; }
+        .inv-footer { background: #f8faff; padding: 1.5rem 2.5rem; display: flex; justify-content: space-between; font-size: .78rem; color: #9ca3af; }
+        @@media print { .toolbar { display: none !important; } .invoice { box-shadow: none; border-radius: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Factura</button>
+    <a href="/Ventas/NuevaVenta" class="btn btn-outline">← Volver al Catálogo</a>
+</div>
+
+<div class="invoice">
+    <div class="inv-header">
+        <div>
+            <div class="company-name">@(ViewBag.NombreEmpresa ?? "TechCode POS")</div>
+            <div class="company-sub">RNC: 1-31-12345-6</div>
+        </div>
+        <div class="inv-title">
+            <h2>FACTURA</h2>
+            <div style="font-weight:700;">#@numeroFactura</div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <span class="badge-paid">✓ PAGADO</span>
+        <span>Emitida el @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+
+    <div class="inv-body">
+        <div class="info-grid">
+            <div class="info-block">
+                <h4>Facturar a</h4>
+                <p><strong>@(ViewBag.NombreCliente ?? "Cliente General")</strong></p>
+                <p>Santo Domingo, RD</p>
+            </div>
+            <div class="info-block">
+                <h4>Método de Pago</h4>
+                <p style="color:#4f8ef7; font-weight:600;">💵 @(ViewBag.MetodoPago ?? "Efectivo")</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:40%;">Descripción</th>
+                    <th>Cant.</th>
+                    <th>Precio Unit.</th>
+                    <th style="text-align:right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    <tr>
+                        <td style="font-weight:600;">@item.Nombre</td>
+                        <td>@item.Cantidad</td>
+                        <td>RD$ @item.PrecioUnitario.ToString("N2")</td>
+                        <td style="text-align:right; font-weight:700;">RD$ @((item.Cantidad * item.PrecioUnitario).ToString("N2"))</td>
+                    </tr>
+                }
+                @if (!items.Any())
+                {
+                    <tr><td colspan="4" style="text-align:center; color:#9ca3af;">No hay productos registrados</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="totals-section">
+            <div class="totals-box">
+                <div class="tot-row">
+                    <span>Subtotal</span>
+                    <span>RD$ @subtotal.ToString("N2")</span>
+                </div>
+                <div class="tot-row">
+                    <span>ITBIS (18%)</span>
+                    <span>RD$ @itbis.ToString("N2")</span>
+                </div>
+                <div class="tot-row total-final">
+                    <span>Total Pagado</span>
+                    <span style="color:#4f8ef7;">RD$ @total.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="inv-footer">
+        <p>Gracias por su compra.</p>
+        <p><strong>NCF: @(ViewBag.NCF ?? "B01" + numeroFactura.PadLeft(8, '0'))</strong></p>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+﻿@model IEnumerable<TechCodePOS.Models.Factura>
+@{
+    ViewData["Title"] = "Historial de Ventas";
+}
+
+<div class="container mt-4">
+    <h2>Historial de Ventas</h2>
+    <hr />
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Model)
+            {
+                foreach (var d in f.Detalles)
+                {
+                    <tr>
+                        <td>@f.Id</td>
+                        <td>@f.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@d.Producto?.Nombre</td>
+                        <td>@d.Cantidad</td>
+                        <td>RD$ @f.Total.ToString("N2")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,157 @@
+﻿@{
+    ViewData["Title"] = "Admin Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechCode Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #080a0f;
+            --card: #0f1219;
+            --border: #1e2535;
+            --accent: #00e5ff;
+            --accent-dim: rgba(0,229,255,.12);
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --error: #f87171;
+        }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(0,229,255,.06) 0%, transparent 60%);
+        }
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            animation: rise .5s ease both;
+        }
+        @@keyframes rise { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(0,229,255,.25);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .brand h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -.02em; }
+        .brand h1 span { color: var(--accent); }
+        .brand p { font-size: .82rem; color: var(--muted); margin-top: .3rem; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 2rem;
+        }
+
+        .error-box {
+            background: rgba(248,113,113,.1);
+            border: 1px solid rgba(248,113,113,.3);
+            color: var(--error);
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            font-size: .85rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .field { margin-bottom: 1.2rem; }
+        label { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-bottom: .5rem; text-transform: uppercase; letter-spacing: .06em; }
+        input {
+            width: 100%;
+            padding: .85rem 1rem;
+            background: #0a0d14;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,229,255,.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: .9rem;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #080a0f;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: .5rem;
+            transition: opacity .2s, transform .15s;
+            letter-spacing: .02em;
+        }
+        .btn-login:hover { opacity: .88; transform: translateY(-1px); }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: .82rem;
+            color: var(--muted);
+            text-decoration: none;
+        }
+        .back-link:hover { color: var(--accent); }
+    </style>
+</head>
+<body>
+<div class="login-box">
+    <div class="brand">
+        <div class="brand-logo">🔐</div>
+        <h1>TECH<span>CODE</span></h1>
+        <p>Panel de Administración</p>
+    </div>
+
+    <div class="card">
+        @if (ViewBag.Error != null)
+        {
+            <div class="error-box">⚠️ @ViewBag.Error</div>
+        }
+
+     <form asp-controller="Admin" asp-action="Login" method="post">
+    @Html.AntiForgeryToken()
+    <div class="field">
+        <label>Usuario</label>
+        <input type="text" name="usuario" placeholder="Admin" required />
+    </div>
+    <div class="field">
+        <label>Contraseña</label>
+        <input type="password" name="password" placeholder="••••••••" required />
+    </div>
+    <button type="submit" class="btn-login">Entrar al Panel →</button>
+</form>
+    </div>
+
+    <a href="/" class="back-link">← Volver a la tienda</a>
+</div>
+</body>
+</html>

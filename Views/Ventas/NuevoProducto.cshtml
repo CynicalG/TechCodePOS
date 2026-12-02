@@ -1,0 +1,56 @@
+﻿@model TechCodePOS.Models.Producto
+@{
+    ViewData["Title"] = "Nuevo Producto";
+}
+
+<div class="container mt-4">
+    <h2>Registrar Nuevo Equipo</h2>
+    <form asp-action="NuevoProducto" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input asp-for="Nombre" class="form-control" placeholder="Ej: iPhone 15 Pro Max" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Marca</label>
+            <input asp-for="Marca" class="form-control" placeholder="Ej: Apple, Samsung" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Modelo</label>
+            <input asp-for="Modelo" class="form-control" placeholder="Ej: 15 Pro Max" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Categoría</label>
+            <select asp-for="Categoria" class="form-control" required>
+                <option value="">-- Seleccione --</option>
+                <option value="iPhone">iPhone</option>
+                <option value="Samsung">Samsung</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Accesorios">Accesorios</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Precio (RD$)</label>
+            <input asp-for="Precio" type="number" step="0.01" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Stock inicial</label>
+            <input asp-for="Stock" type="number" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">URL de Imagen</label>
+            <input asp-for="Imagen" class="form-control" placeholder="https://..." />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar Equipo</button>
+        <a asp-action="NuevaVenta" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+```

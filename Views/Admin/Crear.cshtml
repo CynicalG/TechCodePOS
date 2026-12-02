@@ -1,0 +1,176 @@
+﻿@model TechCodePOS.Models.Producto
+@{
+    ViewData["Title"] = "Nuevo Producto";
+    Layout = null;
+    bool esEditar = Model?.Id > 0;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(esEditar ? "Editar" : "Nuevo") Producto · TechCode Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #080a0f; --sidebar: #0c0f18; --card: #0f1219;
+            --border: #1e2535; --accent: #00e5ff; --accent-dim: rgba(0,229,255,.1);
+            --text: #e2e8f0; --muted: #64748b; --danger: #f87171;
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+        .sidebar { width: 220px; min-height: 100vh; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: .5rem; flex-shrink: 0; }
+        .sidebar-brand { font-size: 1.1rem; font-weight: 700; padding: .5rem .75rem 1.5rem; letter-spacing: -.02em; }
+        .sidebar-brand span { color: var(--accent); }
+        .nav-item { display: flex; align-items: center; gap: .6rem; padding: .65rem .75rem; border-radius: 8px; font-size: .87rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; }
+        .nav-item:hover { background: var(--accent-dim); color: var(--text); }
+        .nav-item.active { background: var(--accent-dim); color: var(--accent); }
+        .sidebar-spacer { flex: 1; }
+        .nav-item.danger:hover { background: rgba(248,113,113,.1); color: var(--danger); }
+
+        .main { flex: 1; padding: 2rem; max-width: 700px; }
+        .page-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 2rem; letter-spacing: -.02em; }
+
+        .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 2rem; }
+
+        .field { margin-bottom: 1.4rem; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        label { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-bottom: .5rem; text-transform: uppercase; letter-spacing: .06em; }
+        input[type="text"], input[type="number"], input[type="url"], select {
+            width: 100%; padding: .85rem 1rem;
+            background: #0a0d14; border: 1.5px solid var(--border);
+            border-radius: 10px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: .92rem;
+            outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,255,.1); }
+        select option { background: #0a0d14; }
+
+       
+        .img-preview {
+            width: 100%; height: 140px; border-radius: 10px;
+            background: #0a0d14; border: 1.5px dashed var(--border);
+            display: flex; align-items: center; justify-content: center;
+            margin-top: .5rem; overflow: hidden; transition: border-color .2s;
+        }
+        .img-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+        .img-preview span { color: var(--muted); font-size: .85rem; }
+
+        .form-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+        .btn { padding: .8rem 1.5rem; border-radius: 10px; border: none; font-family: 'DM Sans', sans-serif; font-size: .92rem; font-weight: 600; cursor: pointer; transition: all .15s; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+        .btn-accent { background: var(--accent); color: #080a0f; flex: 1; justify-content: center; }
+        .btn-accent:hover { opacity: .85; }
+        .btn-ghost { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        .validation-error { color: var(--danger); font-size: .78rem; margin-top: .3rem; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">TECH<span>CODE</span></div>
+    <a href="/Admin/Index" class="nav-item">📦 Inventario</a>
+    <a href="/Admin/Crear" class="nav-item active">➕ Nuevo Producto</a>
+    <a href="/" class="nav-item">🏪 Ver Tienda</a>
+    <div class="sidebar-spacer"></div>
+    <a href="/Admin/Logout" class="nav-item danger">🚪 Cerrar Sesión</a>
+</aside>
+
+<main class="main">
+    <div class="page-title">
+        @(esEditar ? "✏️ Editar Producto" : "➕ Nuevo Producto")
+    </div>
+
+    <div class="form-card">
+        <form method="post" action="@(esEditar ? "/Admin/Editar" : "/Admin/Crear")">
+            @Html.AntiForgeryToken()
+            @if (esEditar)
+            {
+                <input type="hidden" name="Id" value="@Model.Id" />
+            }
+
+           
+            <div class="field">
+                <label>Nombre del Producto *</label>
+                <input type="text" name="Nombre" value="@Model?.Nombre" placeholder="Ej: iPhone 16 Pro Max" required />
+                @Html.ValidationMessage("Nombre", new { @class = "validation-error" })
+            </div>
+
+           
+            <div class="two-col">
+                <div class="field">
+                    <label>Marca</label>
+                    <input type="text" name="Marca" value="@Model?.Marca" placeholder="Ej: Apple" />
+                </div>
+                <div class="field">
+                    <label>Modelo</label>
+                    <input type="text" name="Modelo" value="@Model?.Modelo" placeholder="Ej: 16 Pro Max" />
+                </div>
+            </div>
+
+           
+            <div class="two-col">
+                <div class="field">
+                    <label>Precio (RD$) *</label>
+                    <input type="number" name="Precio" value="@Model?.Precio" placeholder="0.00" step="0.01" min="0" required />
+                    @Html.ValidationMessage("Precio", new { @class = "validation-error" })
+                </div>
+                <div class="field">
+                    <label>Stock (unidades) *</label>
+                    <input type="number" name="Stock" value="@Model?.Stock" placeholder="0" min="0" required />
+                    @Html.ValidationMessage("Stock", new { @class = "validation-error" })
+                </div>
+            </div>
+
+           
+            <div class="field">
+                <label>Categoría</label>
+                <select name="Categoria">
+                    <option value="">-- Selecciona --</option>
+                    @foreach (var cat in new[] { "iPhone", "Samsung", "Accesorios", "Laptops", "Tablets", "Otros" })
+                    {
+                        <option value="@cat" @@(Model?.Categoria = cat ? "selected" : "")>@cat</option>
+                    }
+                </select>
+            </div>
+
+            
+            <div class="field">
+                <label>URL de Imagen</label>
+                <input type="text" name="Imagen" id="imgUrl" value="@Model?.Imagen" placeholder="https://..." oninput="previewImg(this.value)" />
+                <div class="img-preview" id="preview">
+                    @if (!string.IsNullOrEmpty(Model?.Imagen))
+                    {
+                        <img src="@Model.Imagen" id="previewImg" />
+                    }
+                    else
+                    {
+                        <span>Vista previa de imagen</span>
+                    }
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="/Admin/Index" class="btn btn-ghost">← Cancelar</a>
+                <button type="submit" class="btn btn-accent">
+                    @(esEditar ? "💾 Guardar Cambios" : "✅ Agregar Producto")
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    function previewImg(url) {
+        const preview = document.getElementById('preview');
+        if (!url) {
+            preview.innerHTML = '<span>Vista previa de imagen</span>';
+            return;
+        }
+        preview.innerHTML = '<img src="' + url + '" onerror="this.parentElement.innerHTML=\'<span>URL no válida</span>\'" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" />';
+    }
+</script>
+</body>
+</html>
